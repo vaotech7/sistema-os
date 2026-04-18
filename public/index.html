@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAOTECH - Admin</title>
+<link rel="manifest" href="/manifest.json?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VAOTECH">
+<meta name="theme-color" content="#0d47a1">
+<style>
+:root{--azul:#0d47a1;--bg:#f4f6fb;--card:#fff;--muted:#555;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Arial;background:var(--bg);}
+.header{background:var(--azul);color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;}
+.header b{font-size:18px;}
+.header span{font-size:13px;opacity:.85;}
+.logout{background:rgba(255,255,255,0.2);border:none;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;}
+.nav{display:flex;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto;}
+.nav button{flex:1;padding:11px 6px;border:none;background:none;font-weight:bold;color:#333;cursor:pointer;white-space:nowrap;font-size:12px;}
+.nav button.active{color:var(--azul);border-bottom:3px solid var(--azul);}
+.container{padding:15px;}
+.card{background:var(--card);padding:15px;border-radius:10px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+.small{font-size:13px;color:var(--muted);margin-top:3px;}
+.status{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block;}
+.aberta{background:#e3f2fd;color:#0d47a1;}
+.andamento{background:#fff3e0;color:#e65100;}
+.finalizada{background:#e8f5e9;color:#2e7d32;}
+.prioridade-urgente{border-left:4px solid #c62828!important;}
+.prioridade-normal{border-left:4px solid #1565c0!important;}
+.prioridade-baixa{border-left:4px solid #888!important;}
+input,textarea,select{width:100%;padding:10px;margin-top:5px;margin-bottom:10px;border-radius:8px;border:1px solid #ccc;}
+.btn{border:none;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px;margin-top:6px;}
+.btn-primary{background:var(--azul);color:#fff;width:100%;padding:12px;font-size:14px;}
+.btn-success{background:#2e7d32;color:#fff;}
+.btn-danger{background:#c62828;color:#fff;}
+.btn-warning{background:#e65100;color:#fff;}
+.btn-info{background:#1565c0;color:#fff;}
+.btn-gray{background:#888;color:#fff;}
+.btn-maps{background:#1a73e8;color:#fff;border-radius:20px;}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.stats{display:flex;gap:8px;margin-bottom:15px;flex-wrap:wrap;}
+.stat{flex:1;min-width:80px;background:#fff;padding:10px;border-radius:8px;text-align:center;}
+.stat b{font-size:20px;color:var(--azul);display:block;}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.acoes button{flex:1;min-width:120px;}
+.label{font-size:12px;color:#777;margin-top:6px;display:block;}
+.hora-agendada{background:#e8f5e9;border-left:4px solid #2e7d32;padding:8px 12px;border-radius:6px;font-size:13px;margin-top:6px;}
+.historico-box{background:#f9f9f9;border:1px solid #eee;border-radius:8px;padding:10px;margin-top:8px;font-size:12px;}
+.historico-item{padding:4px 0;border-bottom:1px solid #eee;color:#555;}
+.edicao-box{background:#fff8e1;border:1px solid #ffc107;border-radius:8px;padding:12px;margin-top:10px;}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.filtros select,.filtros input{margin:0;flex:1;min-width:100px;}
+.grafico-bar{background:#e3f2fd;border-radius:6px;margin:4px 0;display:flex;align-items:center;gap:8px;padding:4px 8px;font-size:13px;}
+.grafico-fill{background:var(--azul);height:18px;border-radius:4px;transition:width .3s;}
+.chat-box{background:#f9f9f9;border:1px solid #e0e0e0;border-radius:8px;padding:10px;margin-top:8px;}
+.chat-msgs{max-height:180px;overflow-y:auto;margin-bottom:8px;}
+.chat-msg{padding:6px 10px;border-radius:10px;margin-bottom:5px;font-size:13px;max-width:85%;}
+.chat-msg.admin{background:#e3f2fd;margin-left:auto;text-align:right;}
+.chat-msg.tecnico{background:#f1f8e9;}
+.chat-msg .quem{font-size:11px;color:#888;margin-bottom:2px;}
+.chat-input-row{display:flex;gap:6px;margin-top:4px;}
+.chat-input-row input{margin:0;flex:1;padding:8px;}
+.chat-input-row button{padding:8px 14px;white-space:nowrap;}
+.log-item{padding:8px 12px;border-radius:8px;margin-bottom:6px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;}
+.log-ok{background:#e8f5e9;}
+.log-fail{background:#fdecea;}
+@media print{body *{visibility:hidden;}#print-area,#print-area *{visibility:visible;}#print-area{position:fixed;top:0;left:0;width:100%;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <b>VAOTECH</b>
+  <div>
+    <span id="nome-user"></span>
+    <button class="logout" onclick="sair()">Sair</button>
+  </div>
+</div>
+<div class="nav">
+  <button onclick="nav('dash')" id="b1" class="active">Dashboard</button>
+  <button onclick="nav('nova')" id="b2">Nova OS</button>
+  <button onclick="nav('lista')" id="b3">Historico</button>
+  <button onclick="nav('relatorio')" id="b4">Relatorio</button>
+  <button onclick="nav('clientes')" id="b5">Clientes</button>
+  <button onclick="nav('usuarios')" id="b6">Usuarios</button>
+  <button onclick="nav('logs')" id="b7">&#128221; Logs</button>
+</div>
+<div id="print-area" style="display:none;"></div>
+<div class="container">
+
+<!-- DASH -->
+<div id="dash">
+  <div class="stats">
+    <div class="stat"><b id="st-total">0</b>Total</div>
+    <div class="stat"><b id="st-abertas">0</b>Abertas</div>
+    <div class="stat"><b id="st-andamento">0</b>Andamento</div>
+    <div class="stat"><b id="st-finalizadas">0</b>Finalizadas</div>
+  </div>
+  <div class="acoes">
+    <button class="btn btn-success" onclick="exportarBackup()">&#128190; Backup</button>
+    <button class="btn btn-danger" onclick="limparFinalizadas()">&#128465; Limpar Fin.</button>
+  </div>
+  <div id="dash-recentes"></div>
+</div>
+
+<!-- NOVA OS -->
+<div id="nova" style="display:none;">
+  <select id="cli-sel" onchange="preencherCliente()">
+    <option value="">-- Cliente cadastrado --</option>
+  </select>
+  <input id="n-cliente" placeholder="Nome do Cliente">
+  <input id="n-telefone" placeholder="WhatsApp">
+  <input id="n-endereco" placeholder="Endereco completo">
+  <span class="label">Técnico responsável</span>
+  <select id="n-tecnico"><option value="">-- Selecionar Técnico --</option></select>
+  <input id="n-servico" placeholder="Tipo de servico">
+  <textarea id="n-descricao" placeholder="Descricao do problema"></textarea>
+  <span class="label">Prioridade</span>
+  <select id="n-prioridade">
+    <option value="normal">Normal</option>
+    <option value="urgente">Urgente</option>
+    <option value="baixa">Baixa</option>
+  </select>
+  <span class="label">Hora agendada (opcional)</span>
+  <input type="time" id="n-hora">
+  <div class="small" id="msg-nova" style="color:#c62828;padding:4px 0;"></div>
+  <button class="btn btn-primary" onclick="criarOS()">Criar OS</button>
+</div>
+
+<!-- HISTORICO -->
+<div id="lista" style="display:none;">
+  <div class="filtros">
+    <input id="f-busca" placeholder="&#128269; Buscar cliente..." oninput="aplicarFiltros()">
+    <select id="f-status" onchange="aplicarFiltros()">
+      <option value="">Todos status</option>
+      <option value="aberta">Aberta</option>
+      <option value="andamento">Em andamento</option>
+      <option value="finalizada">Finalizada</option>
+    </select>
+    <select id="f-tecnico" onchange="aplicarFiltros()">
+      <option value="">Todos tecnicos</option>
+    </select>
+  </div>
+  <div class="acoes">
+    <button class="btn btn-success" onclick="exportarBackup()">&#128190; Backup</button>
+    <button class="btn btn-danger" onclick="limparFinalizadas()">&#128465; Limpar Fin.</button>
+  </div>
+  <div id="lista-os"></div>
+</div>
+
+<!-- RELATORIO -->
+<div id="relatorio" style="display:none;">
+  <div class="card" id="rel-content"></div>
+</div>
+
+<!-- LOGS -->
+<div id="logs" style="display:none;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <b>&#128221; Log de Acesso</b>
+    <button class="btn btn-danger" style="width:auto" onclick="limparLogs()">&#128465; Limpar</button>
+  </div>
+  <div id="lista-logs"></div>
+</div>
+
+<!-- CLIENTES -->
+<div id="clientes" style="display:none;">
+  <div class="card">
+    <b>Cadastrar Cliente</b>
+    <input id="c-nome" placeholder="Nome">
+    <input id="c-tel" placeholder="WhatsApp">
+    <input id="c-end" placeholder="Endereco">
+    <div class="small" id="msg-cli"></div>
+    <button class="btn btn-primary" onclick="salvarCliente()">Salvar</button>
+  </div>
+  <div id="lista-clientes"></div>
+</div>
+
+<!-- USUARIOS -->
+<div id="usuarios" style="display:none;">
+  <div class="card">
+    <b>Cadastrar Usuario</b>
+    <input id="u-nome" placeholder="Nome completo">
+    <input id="u-login" placeholder="Login">
+    <input id="u-senha" placeholder="Senha" type="password">
+    <select id="u-perfil">
+      <option value="tecnico">Tecnico</option>
+      <option value="admin">Admin</option>
+    </select>
+    <div class="small" id="msg-user"></div>
+    <button class="btn btn-primary" onclick="salvarUsuario()">Salvar</button>
+  </div>
+  <div id="lista-usuarios"></div>
+</div>
+
+</div>
+
+<script>
+const H = { 'Content-Type':'application/json','ngrok-skip-browser-warning':'true' };
+let osCache = [];
+let editandoOS = {};
+let mostrandoHistorico = {};
+let user = null;
+
+// AUTH
+function checarLogin() {
+  const u = localStorage.getItem('vaotech_user');
+  if (!u) { window.location.href = 'login.html'; return; }
+  user = JSON.parse(u);
+  if (user.perfil !== 'admin') { window.location.href = 'login.html'; return; }
+  document.getElementById('nome-user').textContent = user.nome + ' | ';
+}
+function sair() { localStorage.removeItem('vaotech_user'); window.location.href = 'login.html'; }
+
+function nav(p) {
+  ['dash','nova','lista','relatorio','clientes','usuarios','logs'].forEach(x => document.getElementById(x).style.display='none');
+  document.getElementById(p).style.display='block';
+  ['b1','b2','b3','b4','b5','b6'].forEach(x => document.getElementById(x).classList.remove('active'));
+  const m={dash:'b1',nova:'b2',lista:'b3',relatorio:'b4',clientes:'b5',usuarios:'b6',logs:'b7'};
+  document.getElementById(m[p]).classList.add('active');
+  if(p==='dash'||p==='lista') carregar();
+  if(p==='nova') { carregarSelectClientes(); carregarSelectTecnicos(); }
+  if(p==='clientes') renderClientes();
+  if(p==='usuarios') renderUsuarios();
+  if(p==='relatorio') renderRelatorio();
+  if(p==='logs') renderLogs();
+}
+
+// FETCH OS
+async function fetchOS() {
+  const res = await fetch('/api/os', { headers: H });
+  osCache = await res.json();
+  return osCache;
+}
+
+// CARREGAR
+async function carregar() {
+  const os = await fetchOS();
+  document.getElementById('st-total').textContent = os.length;
+  document.getElementById('st-abertas').textContent = os.filter(o=>o.status==='aberta').length;
+  document.getElementById('st-andamento').textContent = os.filter(o=>o.status==='andamento').length;
+  document.getElementById('st-finalizadas').textContent = os.filter(o=>o.status==='finalizada').length;
+
+  // Preencher filtro tecnico
+  const tecnicos = [...new Set(os.map(o=>o.tecnico).filter(Boolean))];
+  const fTec = document.getElementById('f-tecnico');
+  if(fTec) {
+    const val = fTec.value;
+    fTec.innerHTML = '<option value="">Todos tecnicos</option>';
+    tecnicos.forEach(t => fTec.innerHTML += `<option value="${t}" ${val===t?'selected':''}>${t}</option>`);
+  }
+
+  const rec = document.getElementById('dash-recentes');
+  if(rec) { rec.innerHTML=''; [...os].reverse().slice(0,5).forEach(o => renderCard(o, rec)); }
+
+  aplicarFiltros();
+}
+
+function aplicarFiltros() {
+  const busca = (document.getElementById('f-busca')||{value:''}).value.toLowerCase();
+  const status = (document.getElementById('f-status')||{value:''}).value;
+  const tec = (document.getElementById('f-tecnico')||{value:''}).value;
+  const div = document.getElementById('lista-os');
+  if(!div) return;
+  div.innerHTML = '';
+  let lista = [...osCache].reverse();
+  if(busca) lista = lista.filter(o => (o.cliente||'').toLowerCase().includes(busca));
+  if(status) lista = lista.filter(o => o.status === status);
+  if(tec) lista = lista.filter(o => o.tecnico === tec);
+  lista.forEach(o => renderCard(o, div));
+}
+
+// RENDER CARD
+function renderCard(o, container) {
+  const maps = o.endereco ? `<button class="btn btn-maps" onclick="abrirMaps('${esc(o.endereco)}')">&#128205; Maps</button>` : '';
+  const agendado = o.hora_agendada ? `<div class="hora-agendada">&#128336; Agendado: <b>${o.hora_agendada}</b></div>` : '';
+  const prioLabel = o.prioridade === 'urgente' ? '&#128308; Urgente' : o.prioridade === 'baixa' ? '&#9898; Baixa' : '&#128309; Normal';
+
+  const historicoBox = mostrandoHistorico[o.id] && o.historico ? `
+    <div class="historico-box">
+      <b>Historico de alteracoes:</b>
+      ${o.historico.map(h=>`<div class="historico-item">&#128336; ${h.quando} &mdash; ${h.acao} <span style="color:#0d47a1">(${h.por})</span></div>`).join('')}
+    </div>` : '';
+
+
+  const edicaoBox = editandoOS[o.id] ? `
+    <div class="edicao-box">
+      <b>&#9998; Editando OS</b>
+      <span class="label">Cliente</span><input id="ei-cli-${o.id}" value="${o.cliente||''}">
+      <span class="label">Telefone</span><input id="ei-tel-${o.id}" value="${o.telefone||''}">
+      <span class="label">Endereco</span><input id="ei-end-${o.id}" value="${o.endereco||''}">
+      <span class="label">Servico</span><input id="ei-srv-${o.id}" value="${o.servico||''}">
+      <span class="label">Descricao</span><textarea id="ei-desc-${o.id}">${o.descricao||''}</textarea>
+      <span class="label">Prioridade</span>
+      <select id="ei-prio-${o.id}">
+        <option value="normal" ${o.prioridade==='normal'?'selected':''}>Normal</option>
+        <option value="urgente" ${o.prioridade==='urgente'?'selected':''}>Urgente</option>
+        <option value="baixa" ${o.prioridade==='baixa'?'selected':''}>Baixa</option>
+      </select>
+      <span class="label">Hora agendada</span><input type="time" id="ei-hora-${o.id}" value="${o.hora_agendada||''}">
+      <div class="btn-row">
+        <button class="btn btn-info" onclick="salvarEdicao(${o.id})">&#10003; Salvar</button>
+        <button class="btn btn-gray" onclick="editandoOS[${o.id}]=false;carregar()">Cancelar</button>
+      </div>
+    </div>` : '';
+
+  container.innerHTML += `
+  <div class="card prioridade-${o.prioridade||'normal'}">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="font-size:15px;">${o.cliente}</b>
+      <span style="font-size:12px;color:#888;">#${o.id}</span>
+    </div>
+    <div class="small">&#128205; ${o.endereco||'-'}</div>
+    <div class="small">&#128222; ${o.telefone||'-'}</div>
+    <div class="small">&#128295; ${o.servico}</div>
+    <div class="small">&#128104;&#8205;&#128295; ${o.tecnico}</div>
+    <div class="small">&#128336; ${o.hora||o.criado_em||'-'}</div>
+    <div class="small">${prioLabel}</div>
+    ${agendado}
+    ${o.descricao?`<div class="small" style="margin-top:6px;background:#f0f4ff;padding:6px 10px;border-radius:6px;border-left:3px solid #0d47a1;">&#128221; ${o.descricao}</div>`:''}
+    ${maps}
+    ${edicaoBox}
+    ${historicoBox}
+    <br>
+    <span class="status ${o.status}">${o.status}</span>
+    <div class="btn-row">
+      <button class="btn btn-warning" onclick="editandoOS[${o.id}]=true;mostrandoHistorico[${o.id}]=false;carregar()">&#9998; Editar</button>
+      <button class="btn btn-info" onclick="mostrandoHistorico[${o.id}]=!mostrandoHistorico[${o.id}];carregar()">&#128203; Log</button>
+      <button class="btn btn-primary" onclick="gerarPDF(${o.id})">&#128196; PDF</button>
+      <button class="btn btn-danger" onclick="excluirOS(${o.id})">&#128465;</button>
+    </div>
+  </div>`;
+}
+
+function esc(s) { return (s||'').replace(/'/g,"\\'"); }
+
+function abrirMaps(e) { window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e),'_blank'); }
+
+// CARREGAR TECNICOS NO SELECT
+async function carregarSelectTecnicos() {
+  const res = await fetch('/api/usuarios', { headers: H });
+  const users = await res.json();
+  const sel = document.getElementById('n-tecnico');
+  sel.innerHTML = '<option value="">-- Selecionar Técnico --</option>';
+  const tecs = users.filter(u => u.perfil === 'tecnico');
+  tecs.forEach((u, i) => {
+    sel.innerHTML += `<option value="${u.login}" data-nome="${u.nome}">Técnico ${i+1} - ${u.nome} (${u.login})</option>`;
+  });
+}
+
+// CRIAR OS
+async function criarOS() {
+  const cliente = document.getElementById('n-cliente').value;
+  const telefone = document.getElementById('n-telefone').value;
+  const endereco = document.getElementById('n-endereco').value;
+  const selTec = document.getElementById('n-tecnico');
+  const tecnico = selTec.value; // login do técnico
+  const tecnicoNome = selTec.options[selTec.selectedIndex]?.getAttribute('data-nome') || tecnico;
+  const servico = document.getElementById('n-servico').value;
+  const descricao = document.getElementById('n-descricao').value;
+  const prioridade = document.getElementById('n-prioridade').value;
+  const hora_agendada = document.getElementById('n-hora').value;
+  if(!cliente||!telefone||!tecnico||!servico){document.getElementById('msg-nova').textContent='Preencha todos os campos!';return;}
+  document.getElementById('msg-nova').textContent='Salvando...';
+  const res = await fetch('/api/os',{method:'POST',headers:H,body:JSON.stringify({cliente,telefone,endereco,tecnico,tecnico_nome:tecnicoNome,servico,descricao,prioridade,hora_agendada,criado_por:user.nome})});
+  if(res.ok){
+    ['n-cliente','n-telefone','n-endereco','n-servico','n-descricao','n-hora'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('n-tecnico').selectedIndex=0;
+    document.getElementById('n-prioridade').value='normal';
+    document.getElementById('msg-nova').textContent='';
+    alert('OS criada!');nav('dash');
+  } else { document.getElementById('msg-nova').textContent='Erro ao salvar'; }
+}
+
+// EDITAR OS
+async function salvarEdicao(id) {
+  const body = {
+    cliente: document.getElementById('ei-cli-'+id).value,
+    telefone: document.getElementById('ei-tel-'+id).value,
+    endereco: document.getElementById('ei-end-'+id).value,
+    servico: document.getElementById('ei-srv-'+id).value,
+    descricao: document.getElementById('ei-desc-'+id).value,
+    prioridade: document.getElementById('ei-prio-'+id).value,
+    hora_agendada: document.getElementById('ei-hora-'+id).value,
+    por: user.nome
+  };
+  await fetch('/api/os/'+id+'/editar',{method:'PATCH',headers:H,body:JSON.stringify(body)});
+  editandoOS[id]=false;
+  alert('OS atualizada!');
+  carregar();
+}
+
+// EXCLUIR
+async function excluirOS(id) {
+  if(!confirm('Excluir esta OS?')) return;
+  await fetch('/api/os/'+id,{method:'DELETE',headers:H});
+  carregar();
+}
+
+async function limparFinalizadas() {
+  if(!confirm('Remover todas as finalizadas?')) return;
+  const os = await fetchOS();
+  for(const o of os.filter(o=>o.status==='finalizada'))
+    await fetch('/api/os/'+o.id,{method:'DELETE',headers:H});
+  alert('Removidas!'); carregar();
+}
+
+// PDF individual
+function gerarPDF(id) {
+  const o = osCache.find(x=>x.id==id);
+  if(!o) return;
+  const win = window.open('','_blank','width=800,height=900');
+  win.document.write(`<!DOCTYPE html><html><head>
+    <meta charset="UTF-8">
+    <title>OS #${o.id} - ${o.cliente}</title>
+    <style>
+      body{font-family:Arial;margin:0;padding:20px;}
+      @media print{
+        @page{margin:15mm;}
+        .no-print{display:none;}
+        body{padding:0;}
+      }
+    </style>
+  </head><body>
+    <div class="no-print" style="text-align:center;margin-bottom:16px;">
+      <button onclick="window.print()" style="background:#0d47a1;color:#fff;border:none;padding:10px 28px;border-radius:8px;font-size:15px;cursor:pointer;margin-right:8px;">🖨️ Imprimir / Salvar PDF</button>
+      <button onclick="window.close()" style="background:#888;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:15px;cursor:pointer;">✕ Fechar</button>
+    </div>
+    ${montarPDFOS(o)}
+  </body></html>`);
+  win.document.close();
+}
+
+function montarPDFOS(o) {
+  return `<div style="font-family:Arial;padding:28px;max-width:720px;margin:auto;">
+    <div style="text-align:center;background:#0d47a1;color:#fff;padding:15px;border-radius:8px;margin-bottom:18px;">
+      <h2 style="margin:0;">VAOTECH</h2><p style="margin:4px 0 0;font-size:13px;">Ordem de Servico #${o.id}</p>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">
+      <tr style="background:#f4f6fb;"><td style="padding:9px;border:1px solid #ddd;font-weight:bold;width:18%">Cliente</td><td style="padding:9px;border:1px solid #ddd;">${o.cliente}</td><td style="padding:9px;border:1px solid #ddd;font-weight:bold;width:18%">Telefone</td><td style="padding:9px;border:1px solid #ddd;">${o.telefone}</td></tr>
+      <tr><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Tecnico</td><td style="padding:9px;border:1px solid #ddd;">${o.tecnico}</td><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Status</td><td style="padding:9px;border:1px solid #ddd;">${o.status}</td></tr>
+      <tr style="background:#f4f6fb;"><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Servico</td><td colspan="3" style="padding:9px;border:1px solid #ddd;">${o.servico}</td></tr>
+      <tr><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Endereco</td><td colspan="3" style="padding:9px;border:1px solid #ddd;">${o.endereco||'-'}</td></tr>
+      <tr style="background:#f4f6fb;"><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Descricao</td><td colspan="3" style="padding:9px;border:1px solid #ddd;">${o.descricao||'-'}</td></tr>
+      <tr><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Prioridade</td><td style="padding:9px;border:1px solid #ddd;">${o.prioridade||'normal'}</td><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Agendado</td><td style="padding:9px;border:1px solid #ddd;">${o.hora_agendada||'-'}</td></tr>
+      <tr style="background:#f4f6fb;"><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Abertura</td><td style="padding:9px;border:1px solid #ddd;">${o.hora||o.criado_em||'-'}</td><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Fim</td><td style="padding:9px;border:1px solid #ddd;">${o.hora_fim||'-'}</td></tr>
+      ${o.observacao?`<tr><td style="padding:9px;border:1px solid #ddd;font-weight:bold;">Realizado</td><td colspan="3" style="padding:9px;border:1px solid #ddd;">${o.observacao}</td></tr>`:''}
+    </table>
+    <div style="margin-top:40px;display:flex;justify-content:space-between;">
+      <div style="text-align:center;width:45%;"><div style="border-top:1px solid #333;padding-top:8px;font-size:13px;">Assinatura do Cliente</div></div>
+      <div style="text-align:center;width:45%;"><div style="border-top:1px solid #333;padding-top:8px;font-size:13px;">Assinatura do Tecnico</div></div>
+    </div>
+  </div>`;
+}
+
+// BACKUP
+async function exportarBackup() {
+  const os = await fetchOS();
+  const blob = new Blob([JSON.stringify(os,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup-os-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.json';
+  a.click();
+  alert('Backup JSON salvo! Para PDF individual use o botão 📄 em cada OS.');
+}
+
+// RELATORIO
+async function renderRelatorio() {
+  const os = await fetchOS();
+  const div = document.getElementById('rel-content');
+
+  const tecnicos = [...new Set(os.map(o=>o.tecnico).filter(Boolean))];
+  const max = Math.max(...tecnicos.map(t=>os.filter(o=>o.tecnico===t).length),1);
+
+  // OS por dia (ultimos 7 dias)
+  const porDia = {};
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = d.toLocaleDateString('pt-BR');
+    porDia[key] = os.filter(o=>(o.hora||o.criado_em||'').startsWith(key.split('/').reverse().join('/'))||
+      (o.hora||o.criado_em||'').includes(key)).length;
+  }
+  const maxDia = Math.max(...Object.values(porDia),1);
+
+  div.innerHTML = `
+    <h3 style="margin-bottom:12px;">&#128202; Relatorio Mensal</h3>
+    <div class="small" style="margin-bottom:16px;">Total: ${os.length} &nbsp;|&nbsp; Abertas: ${os.filter(o=>o.status==='aberta').length} &nbsp;|&nbsp; Em andamento: ${os.filter(o=>o.status==='andamento').length} &nbsp;|&nbsp; Finalizadas: ${os.filter(o=>o.status==='finalizada').length}</div>
+
+    <b>OS por Tecnico</b>
+    <div style="margin:10px 0 20px;">
+      ${tecnicos.map(t=>{
+        const total=os.filter(o=>o.tecnico===t).length;
+        const fin=os.filter(o=>o.tecnico===t&&o.status==='finalizada').length;
+        const pct=Math.round((total/max)*100);
+        return `<div class="grafico-bar">
+          <span style="width:130px;font-weight:bold;">${t}</span>
+          <div style="flex:1;background:#e3f2fd;border-radius:4px;height:18px;">
+            <div class="grafico-fill" style="width:${pct}%;"></div>
+          </div>
+          <span style="width:80px;text-align:right;">${total} OS (${fin} fin.)</span>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <b>OS por Dia (ultimos 7 dias)</b>
+    <div style="margin:10px 0 20px;">
+      ${Object.entries(porDia).map(([dia,qtd])=>{
+        const pct=Math.round((qtd/maxDia)*100);
+        return `<div class="grafico-bar">
+          <span style="width:90px;">${dia}</span>
+          <div style="flex:1;background:#e3f2fd;border-radius:4px;height:18px;">
+            <div class="grafico-fill" style="width:${pct}%;"></div>
+          </div>
+          <span style="width:40px;text-align:right;">${qtd}</span>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <b>Prioridades</b>
+    <div style="margin:10px 0;display:flex;gap:12px;flex-wrap:wrap;">
+      <div style="background:#fdecea;padding:10px 18px;border-radius:8px;text-align:center;"><b style="color:#c62828;font-size:20px;">${os.filter(o=>o.prioridade==='urgente').length}</b><br><span style="font-size:12px;">Urgentes</span></div>
+      <div style="background:#e3f2fd;padding:10px 18px;border-radius:8px;text-align:center;"><b style="color:#0d47a1;font-size:20px;">${os.filter(o=>o.prioridade==='normal'||!o.prioridade).length}</b><br><span style="font-size:12px;">Normais</span></div>
+      <div style="background:#f5f5f5;padding:10px 18px;border-radius:8px;text-align:center;"><b style="color:#555;font-size:20px;">${os.filter(o=>o.prioridade==='baixa').length}</b><br><span style="font-size:12px;">Baixas</span></div>
+    </div>`;
+}
+
+// CLIENTES
+function getClientes(){return JSON.parse(localStorage.getItem('clientes')||'[]');}
+function setClientes(c){localStorage.setItem('clientes',JSON.stringify(c));}
+function salvarCliente(){
+  const nome=document.getElementById('c-nome').value.trim();
+  const tel=document.getElementById('c-tel').value.trim();
+  const end=document.getElementById('c-end').value.trim();
+  if(!nome){document.getElementById('msg-cli').textContent='Informe o nome!';return;}
+  const c=getClientes();c.push({id:Date.now(),nome,tel,end});setClientes(c);
+  ['c-nome','c-tel','c-end'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('msg-cli').textContent='Salvo!';
+  setTimeout(()=>document.getElementById('msg-cli').textContent='',2000);
+  renderClientes();
+}
+function renderClientes(){
+  const c=getClientes();const div=document.getElementById('lista-clientes');div.innerHTML='';
+  if(!c.length){div.innerHTML='<p style="color:#888;padding:10px">Nenhum cliente.</p>';return;}
+  c.forEach(x=>div.innerHTML+=`<div class="card"><b>${x.nome}</b><div class="small">&#128222; ${x.tel||'-'}</div><div class="small">&#128205; ${x.end||'-'}</div><button class="btn btn-danger" style="width:auto" onclick="excluirCliente(${x.id})">&#128465;</button></div>`);
+}
+function excluirCliente(id){setClientes(getClientes().filter(c=>c.id!==id));renderClientes();}
+function carregarSelectClientes(){
+  const sel=document.getElementById('cli-sel');
+  sel.innerHTML='<option value="">-- Cliente cadastrado --</option>';
+  getClientes().forEach(c=>sel.innerHTML+=`<option value="${c.id}">${c.nome}</option>`);
+}
+function preencherCliente(){
+  const id=parseInt(document.getElementById('cli-sel').value);if(!id)return;
+  const c=getClientes().find(x=>x.id===id);if(!c)return;
+  document.getElementById('n-cliente').value=c.nome;
+  document.getElementById('n-telefone').value=c.tel||'';
+  document.getElementById('n-endereco').value=c.end||'';
+}
+
+// USUARIOS
+async function renderUsuarios(){
+  const res=await fetch('/api/usuarios',{headers:H});
+  const users=await res.json();
+  const div=document.getElementById('lista-usuarios');div.innerHTML='';
+  users.forEach(u=>div.innerHTML+=`<div class="card"><b>${u.nome}</b><div class="small">Login: ${u.login}</div><div class="small">Perfil: ${u.perfil}</div><button class="btn btn-danger" style="width:auto;margin-top:8px" onclick="excluirUsuario(${u.id})">&#128465; Excluir</button></div>`);
+}
+async function salvarUsuario(){
+  const nome=document.getElementById('u-nome').value;
+  const login=document.getElementById('u-login').value;
+  const senha=document.getElementById('u-senha').value;
+  const perfil=document.getElementById('u-perfil').value;
+  if(!nome||!login||!senha){document.getElementById('msg-user').textContent='Preencha tudo!';return;}
+  await fetch('/api/usuarios',{method:'POST',headers:H,body:JSON.stringify({nome,login,senha,perfil})});
+  ['u-nome','u-login','u-senha'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('msg-user').textContent='Usuario salvo!';
+  setTimeout(()=>document.getElementById('msg-user').textContent='',2000);
+  renderUsuarios();
+}
+async function excluirUsuario(id){
+  if(!confirm('Excluir usuario?'))return;
+  await fetch('/api/usuarios/'+id,{method:'DELETE',headers:H});
+  renderUsuarios();
+}
+
+
+
+// LOGS
+async function renderLogs() {
+  const res = await fetch('/api/logs', { headers: H });
+  const logs = await res.json();
+  const div = document.getElementById('lista-logs');
+  if(!logs.length) { div.innerHTML='<p style="color:#888;padding:10px">Nenhum acesso registrado.</p>'; return; }
+  div.innerHTML = logs.map(l => `
+    <div class="log-item ${l.status==='ok'?'log-ok':'log-fail'}">
+      <div>
+        <b>${l.nome||l.login}</b>
+        <span style="color:#888;font-size:12px;"> (${l.login})</span>
+        ${l.perfil?`<span style="background:#e3f2fd;color:#0d47a1;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px;">${l.perfil}</span>`:''}
+        ${l.status==='falhou'?'<span style="background:#fdecea;color:#c62828;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px;">&#10008; Falhou</span>':'<span style="background:#e8f5e9;color:#2e7d32;padding:2px 8px;border-radius:10px;font-size:11px;margin-left:4px;">&#10003; OK</span>'}
+      </div>
+      <div style="font-size:12px;color:#555;">&#128336; ${l.quando} &nbsp;|&nbsp; IP: ${l.ip||'-'}</div>
+    </div>`).join('');
+}
+async function limparLogs() {
+  if(!confirm('Limpar todos os logs?')) return;
+  await fetch('/api/logs/limpar', { method: 'DELETE', headers: H });
+  renderLogs();
+}
+
+checarLogin();
+carregar();
+setInterval(carregar,10000);
+</script>
+</body>
+</html>

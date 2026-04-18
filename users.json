@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "nome": "Admin",
+    "login": "admin",
+    "senha": "1234",
+    "perfil": "admin"
+  },
+  {
+    "id": 6,
+    "nome": "Juliana Santos",
+    "login": "Juliana",
+    "senha": "Va253025",
+    "perfil": "admin"
+  },
+  {
+    "id": 7,
+    "nome": "Valeska Santos",
+    "login": "Valeska",
+    "senha": "Valeska7",
+    "perfil": "admin"
+  },
+  {
+    "id": 8,
+    "nome": "Jair Santos",
+    "login": "jairsantos",
+    "senha": "Jair123",
+    "perfil": "tecnico"
+  },
+  {
+    "id": 9,
+    "nome": "Marcio Gomes",
+    "login": "marciogomes",
+    "senha": "Marcio123",
+    "perfil": "tecnico"
+  },
+  {
+    "id": 10,
+    "nome": "Valerio oliveira",
+    "login": "valeriooliveira",
+    "senha": "Va253025",
+    "perfil": "tecnico"
+  }
+]
