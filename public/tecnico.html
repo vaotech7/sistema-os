@@ -1,303 +1,143 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VAOTECH - Tecnico</title>
-<link rel="manifest" href="/manifest.json?v=2">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="VAOTECH">
-<meta name="theme-color" content="#0d47a1">
-<style>
-:root{--azul:#0d47a1;--bg:#f4f6fb;--card:#fff;}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:Arial;background:var(--bg);}
-.header{background:var(--azul);color:#fff;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;}
-.header b{font-size:16px;}
-.logout{background:rgba(255,255,255,0.2);border:none;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px;}
-.tabs{display:flex;background:#fff;}
-.tabs button{flex:1;padding:12px;border:none;background:none;font-weight:bold;cursor:pointer;}
-.tabs .active{color:var(--azul);border-bottom:3px solid var(--azul);}
-.container{padding:15px;}
-.card{background:var(--card);padding:15px;border-radius:10px;margin-bottom:12px;box-shadow:0 2px 5px rgba(0,0,0,0.1);}
-.small{font-size:13px;color:#555;margin-top:4px;}
-.desc-box{background:#f0f4ff;border-left:4px solid var(--azul);padding:10px;border-radius:6px;margin-top:8px;font-size:13px;}
-.hora-agendada{background:#e8f5e9;border-left:4px solid #2e7d32;padding:8px 12px;border-radius:6px;font-size:13px;margin-top:6px;}
-.prioridade-urgente{border-left:4px solid #c62828!important;}
-.prioridade-normal{border-left:4px solid #1565c0!important;}
-.prioridade-baixa{border-left:4px solid #888!important;}
-textarea,input{width:100%;padding:10px;margin-top:8px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;}
-.btn{border:none;padding:10px;border-radius:8px;font-weight:bold;width:100%;cursor:pointer;margin-top:8px;}
-.btn-finalizar{background:#2e7d32;color:#fff;}
-.btn-andamento{background:#e65100;color:#fff;}
-.btn-whats{background:#25D366;color:#fff;}
-.btn-atualizar{background:var(--azul);color:#fff;}
-.btn-maps{background:#1a73e8;color:#fff;border-radius:20px;width:auto;padding:7px 14px;font-size:13px;margin-top:8px;}
-.preview{width:100px;margin-top:10px;border-radius:8px;}
-.status{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block;}
-.aberta{background:#e3f2fd;color:#0d47a1;}
-.andamento{background:#fff3e0;color:#e65100;}
-.finalizada{background:#e8f5e9;color:#2e7d32;}
-.label{font-size:12px;color:#777;margin-top:6px;display:block;}
-.hora-row{display:flex;gap:8px;}
-.hora-row input{margin-top:0;}
-#status-msg{text-align:center;padding:10px;font-size:13px;color:#888;}
+  <meta charset="UTF-8">
+  <title>Painel do Técnico</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-/* ASSINATURA */
-.assinatura-box{margin-top:10px;}
-canvas{border:1px solid #ccc;border-radius:8px;width:100%;height:150px;background:#fff;touch-action:none;}
-.btn-limpar-ass{background:#888;color:#fff;width:auto;padding:6px 14px;font-size:13px;margin-top:4px;}
-</style>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #1e88e5;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .container {
+      padding: 15px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .status {
+      font-weight: bold;
+      margin-top: 5px;
+    }
+
+    .btn {
+      background: #1e88e5;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .top-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+  </style>
 </head>
 <body>
 
-<div class="header">
-  <b>&#128104;&#8205;&#128295; VAOTECH - Tecnico</b>
-  <div>
-    <span id="nome-tec" style="font-size:13px;opacity:.85;"></span>
-    <button class="logout" onclick="sair()">Sair</button>
-  </div>
-</div>
-
-<div class="tabs">
-  <button id="btn-abertas" class="active" onclick="trocarAba('abertas')">Abertas</button>
-  <button id="btn-andamento" onclick="trocarAba('andamento')">Andamento</button>
-  <button id="btn-finalizadas" onclick="trocarAba('finalizadas')">Finalizadas</button>
-</div>
+<header>Painel do Técnico</header>
 
 <div class="container">
-  <button class="btn btn-atualizar" onclick="render()">&#128260; Atualizar</button>
-  <div id="status-msg">Carregando...</div>
+
+  <div class="top-bar">
+    <input type="text" id="busca" placeholder="Buscar cliente...">
+    <button class="btn" onclick="carregarOS()">Atualizar</button>
+  </div>
+
   <div id="lista"></div>
+
 </div>
 
 <script>
-const H = {'Content-Type':'application/json','ngrok-skip-browser-warning':'true'};
-let abaAtual = 'abertas';
-let fotosTemp = {};
-let assinaturas = {};
-let user = null;
+  let listaOS = [];
 
-function checarLogin() {
-  const u = localStorage.getItem('vaotech_user');
-  if (!u) { window.location.href = 'login.html'; return; }
-  user = JSON.parse(u);
-  if (user.perfil !== 'tecnico' && user.perfil !== 'admin') { window.location.href = 'login.html'; return; }
-  document.getElementById('nome-tec').textContent = user.nome;
-}
-function sair() { localStorage.removeItem('vaotech_user'); window.location.href = 'login.html'; }
-
-async function getOS() {
-  try {
-    const res = await fetch('/api/os', { headers: H });
-    return await res.json();
-  } catch(e) {
-    document.getElementById('status-msg').textContent = 'Erro ao carregar: ' + e.message;
-    return [];
+  function carregarOS() {
+    const data = localStorage.getItem("os");
+    listaOS = data ? JSON.parse(data) : [];
+    renderizar(listaOS);
   }
-}
 
-function trocarAba(tipo) {
-  abaAtual = tipo;
-  ['abertas','andamento','finalizadas'].forEach(x => document.getElementById('btn-'+x).classList.remove('active'));
-  document.getElementById('btn-'+tipo).classList.add('active');
-  render();
-}
+  function renderizar(lista) {
+    const container = document.getElementById("lista");
+    container.innerHTML = "";
 
-function abrirMaps(e) { window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e),'_blank'); }
-
-async function render() {
-  document.getElementById('status-msg').textContent = 'Atualizando...';
-  const os = await getOS();
-  const div = document.getElementById('lista');
-  div.innerHTML = '';
-
-  const lista = os.filter(o => {
-    const ehMinha = o.tecnico === user.login;
-    if(abaAtual === 'abertas') return o.status === 'aberta' && ehMinha;
-    if(abaAtual === 'andamento') return o.status === 'andamento' && ehMinha;
-    return o.status === 'finalizada' && ehMinha;
-  }).reverse();
-
-  if (!lista.length) { document.getElementById('status-msg').textContent = 'Nenhuma OS.'; return; }
-  document.getElementById('status-msg').textContent = '';
-
-
-  lista.forEach(o => {
-    const maps = o.endereco ? `<button class="btn btn-maps" onclick="abrirMaps('${(o.endereco||'').replace(/'/g,"\\'")}')">&#128205; Abrir no Maps</button>` : '';
-    const agendado = o.hora_agendada ? `<div class="hora-agendada">&#128336; Agendado: <b>${o.hora_agendada}</b></div>` : '';
-    const prioLabel = o.prioridade==='urgente' ? '<span style="color:#c62828;font-weight:bold;">&#128308; URGENTE</span>' : o.prioridade==='baixa' ? '<span style="color:#888;">&#9898; Baixa</span>' : '';
-
-    if (o.status === 'aberta') {
-      div.innerHTML += `
-      <div class="card prioridade-${o.prioridade||'normal'}">
-        <b>${o.cliente}</b> ${prioLabel}
-        <div class="small">&#128104;&#8205;&#128295; ${o.tecnico_nome||o.tecnico}</div>
-        <div class="small">&#128205; ${o.endereco||'-'}</div>
-        <div class="small">&#128222; ${o.telefone||'-'}</div>
-        <div class="small">&#128295; ${o.servico||'-'}</div>
-        <div class="small">&#128336; ${o.hora||o.criado_em||'-'}</div>
-        ${o.descricao?`<div class="desc-box">&#128221; <b>Problema:</b> ${o.descricao}</div>`:''}
-        ${agendado}${maps}
-        
-        <button class="btn btn-andamento" onclick="iniciarAndamento(${o.id})">&#9654; Iniciar Atendimento</button>
-      </div>`;
-
-    } else if (o.status === 'andamento') {
-      div.innerHTML += `
-      <div class="card prioridade-${o.prioridade||'normal'}">
-        <b>${o.cliente}</b> ${prioLabel}
-        <div class="small">&#128104;&#8205;&#128295; ${o.tecnico_nome||o.tecnico}</div>
-        <div class="small">&#128205; ${o.endereco||'-'}</div>
-        <div class="small">&#128222; ${o.telefone||'-'}</div>
-        <div class="small">&#128295; ${o.servico||'-'}</div>
-        <div class="small">&#128336; ${o.hora||o.criado_em||'-'}</div>
-        ${o.descricao?`<div class="desc-box">&#128221; <b>Problema:</b> ${o.descricao}</div>`:''}
-        ${agendado}${maps}
-
-        <div class="hora-row">
-          <div style="flex:1"><span class="label">Hora inicio</span><input type="time" id="ini-${o.id}"></div>
-          <div style="flex:1"><span class="label">Hora fim</span><input type="time" id="fim-${o.id}"></div>
-        </div>
-
-        <span class="label">O que foi feito</span>
-        <textarea id="desc-${o.id}" placeholder="Descreva o servico realizado..."></textarea>
-
-        <span class="label">Foto (opcional)</span>
-        <input type="file" accept="image/*" onchange="carregarFoto(event,${o.id})">
-        <img id="img-${o.id}" class="preview" style="display:none;">
-
-        <div class="assinatura-box">
-          <span class="label">Assinatura do cliente</span>
-          <canvas id="canvas-${o.id}" width="600" height="150"></canvas>
-          <button class="btn btn-limpar-ass" onclick="limparCanvas(${o.id})">Limpar assinatura</button>
-        </div>
-        <button class="btn btn-finalizar" onclick="finalizar(${o.id})">&#9989; Finalizar OS</button>
-      </div>`;
-      setTimeout(() => iniciarCanvas(o.id), 100);
-
-    } else {
-      div.innerHTML += `
-      <div class="card prioridade-${o.prioridade||'normal'}">
-        <b>${o.cliente}</b>
-        <div class="small">&#128205; ${o.endereco||'-'}</div>
-        <div class="small">&#128222; ${o.telefone||'-'}</div>
-        <div class="small">&#128295; ${o.servico||'-'}</div>
-        <div class="small">&#128336; ${o.hora||o.criado_em||'-'}</div>
-        ${o.hora_inicio?`<div class="small">&#9654; Inicio: ${o.hora_inicio}</div>`:''}
-        ${o.hora_fim?`<div class="small">&#9632; Fim: ${o.hora_fim}</div>`:''}
-        ${o.descricao?`<div class="desc-box">&#128221; <b>Problema:</b> ${o.descricao}</div>`:''}
-        <div class="small" style="margin-top:6px;"><b>Realizado:</b> ${o.observacao||'-'}</div>
-        ${o.fotos&&o.fotos.length?`<img src="${o.fotos[o.fotos.length-1]}" class="preview">`:''}
-        ${o.assinatura?`<div class="small" style="margin-top:6px;">&#9999; Assinatura registrada</div>`:''}
-        ${maps}
-        
-        <button class="btn btn-whats" onclick="enviar(${o.id})">&#128242; Enviar WhatsApp</button>
-      </div>`;
+    if (lista.length === 0) {
+      container.innerHTML = "<p>Nenhuma OS encontrada</p>";
+      return;
     }
+
+    lista.forEach(os => {
+      const div = document.createElement("div");
+      div.className = "card";
+
+      div.innerHTML = `
+        <strong>${os.cliente}</strong><br>
+        ${os.servico}<br>
+        <div class="status">Status: ${os.status}</div>
+        <button class="btn" onclick="abrirOS('${os.id}')">Abrir OS</button>
+      `;
+
+      container.appendChild(div);
+    });
+  }
+
+  function abrirOS(id) {
+    window.location.href = `?os=${id}`;
+  }
+
+  // 🔍 Busca em tempo real (SEM RELOAD)
+  document.getElementById("busca").addEventListener("input", (e) => {
+    const termo = e.target.value.toLowerCase();
+
+    const filtrado = listaOS.filter(os =>
+      os.cliente.toLowerCase().includes(termo)
+    );
+
+    renderizar(filtrado);
   });
-}
 
-async function iniciarAndamento(id) {
-  await fetch('/api/os/'+id+'/andamento',{method:'PATCH',headers:H,body:JSON.stringify({por:user.nome})});
-  render();
-}
+  // 🔄 Atualiza automaticamente sem travar (10s)
+  setInterval(() => {
+    carregarOS();
+  }, 10000);
 
-// CANVAS ASSINATURA
-function iniciarCanvas(id) {
-  const canvas = document.getElementById('canvas-'+id);
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let desenhando = false;
-  function getPos(e) {
-    const r = canvas.getBoundingClientRect();
-    const src = e.touches ? e.touches[0] : e;
-    return { x:(src.clientX-r.left)*(canvas.width/r.width), y:(src.clientY-r.top)*(canvas.height/r.height) };
-  }
-  canvas.addEventListener('mousedown', e=>{desenhando=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
-  canvas.addEventListener('mousemove', e=>{if(!desenhando)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();});
-  canvas.addEventListener('mouseup', ()=>desenhando=false);
-  canvas.addEventListener('touchstart', e=>{e.preventDefault();desenhando=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);},{passive:false});
-  canvas.addEventListener('touchmove', e=>{e.preventDefault();if(!desenhando)return;const p=getPos(e);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();},{passive:false});
-  canvas.addEventListener('touchend', ()=>desenhando=false);
-}
-
-function limparCanvas(id) {
-  const canvas = document.getElementById('canvas-'+id);
-  if(!canvas) return;
-  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
-}
-
-function carregarFoto(e, id) {
-  const file = e.target.files[0]; if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function() {
-    fotosTemp[id] = reader.result;
-    const img = document.getElementById('img-'+id);
-    img.src = reader.result; img.style.display='block';
-  };
-  reader.readAsDataURL(file);
-}
-
-async function finalizar(id) {
-  const desc = document.getElementById('desc-'+id).value || 'Servico realizado';
-  const ini = document.getElementById('ini-'+id).value;
-  const fim = document.getElementById('fim-'+id).value;
-
-  const dataServico = new Date().toLocaleDateString('pt-BR');
-  await fetch('/api/os/'+id+'/status',{method:'PATCH',headers:H,body:JSON.stringify({status:'finalizada',observacao:desc,hora_inicio:ini,hora_fim:fim,data_servico:dataServico,por:user.nome})});
-
-  if(fotosTemp[id]) {
-    await fetch('/api/os/'+id+'/foto',{method:'PATCH',headers:H,body:JSON.stringify({foto:fotosTemp[id]})});
-    delete fotosTemp[id];
-  }
-
-  const canvas = document.getElementById('canvas-'+id);
-  if(canvas) {
-    const dataURL = canvas.toDataURL();
-    if(dataURL !== 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==') {
-      await fetch('/api/os/'+id+'/assinatura',{method:'PATCH',headers:H,body:JSON.stringify({assinatura:dataURL})});
-    }
-  }
-
-  alert('OS finalizada!');
-  render();
-}
-
-async function enviar(id) {
-  const os = await (await fetch('/api/os',{headers:H})).json();
-  const o = os.find(x=>x.id==id); if(!o) return;
-  const data = o.data_servico || new Date().toLocaleDateString('pt-BR');
-  const inicio = o.hora_inicio ? data+' às '+o.hora_inicio : '-';
-  const fim    = o.hora_fim    ? data+' às '+o.hora_fim    : '-';
-  const msg = '📋 *ORDEM DE SERVIÇO VAOTECH*\n\n'
-    +'👤 *Cliente:* '+o.cliente+'\n'
-    +'📞 *Contato:* '+o.telefone+'\n\n'
-    +'🔧 *Serviço:* '+o.servico+'\n'
-    +'📝 *Descrição:* '+(o.observacao||'Serviço realizado')+'\n\n'
-    +'📍 *Endereço:* '+(o.endereco||'-')+'\n\n'
-    +'━━━━━━━━━━━━━━━\n'
-    +'🕐 *Início do atendimento:* '+inicio+'\n'
-    +'✅ *Finalização:* '+fim+'\n'
-    +'━━━━━━━━━━━━━━━\n\n'
-    +'👨‍🔧 *TÉCNICO*\n'
-    +'Responsável: '+(o.tecnico_nome||o.tecnico)+'\n'
-    +'Status: Finalizada\n\n'
-    +'📸 Foto registrada no sistema\n'
-    +'━━━━━━━━━━━━━━━';
-  const url = /Android|iPhone/i.test(navigator.userAgent)
-    ? 'https://wa.me/55'+o.telefone+'?text='+encodeURIComponent(msg)
-    : 'https://web.whatsapp.com/send?phone=55'+o.telefone+'&text='+encodeURIComponent(msg);
-  window.open(url,'_blank');
-}
-
-
-checarLogin();
-render();
-setInterval(render, 15000);
+  // 🚀 inicia
+  carregarOS();
 </script>
+
 </body>
 </html>
