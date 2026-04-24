@@ -1,4 +1,0 @@
-[
-  { "id": 1, "nome": "Admin", "login": "admin", "senha": "1234", "perfil": "admin" },
-  { "id": 2, "nome": "Tecnico", "login": "tecnico", "senha": "1234", "perfil": "tecnico" }
-]
